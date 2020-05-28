@@ -31,10 +31,10 @@ namespace SmartDoc.Models
 
         protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
         {
-            if (!optionsBuilder.IsConfigured)
-            {
-                //optionsBuilder.UseMySql("server=localhost;port=3306;user=as_mir09;password=6asp2nk;database=SmartDoc;sslmode=none", x => x.ServerVersion("5.7.13-mysql"));
-            }
+            //if (!optionsBuilder.IsConfigured)
+            //{
+            //    optionsBuilder.UseMySql("server=localhost;port=3306;user=as_mir09;password=6asp2nk;database=SmartDoc;sslmode=none", x => x.ServerVersion("5.7.13-mysql"));
+            //}
         }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -450,17 +450,19 @@ namespace SmartDoc.Models
 
             modelBuilder.Entity<RacuniPlacanja>(entity =>
             {
-                entity.HasNoKey();
-
-                entity.HasIndex(e => e.NacinPlacanje)
+                entity.HasIndex(e => e.NacinPlacanja)
                     .HasName("FK_RacuniPlacanja2");
 
                 entity.HasIndex(e => e.Racun)
                     .HasName("FK_RacuniPlacanja");
 
+                entity.Property(e => e.Id)
+                    .HasColumnName("ID")
+                    .HasColumnType("int(11)");
+
                 entity.Property(e => e.Iznos).HasColumnType("decimal(12,2)");
 
-                entity.Property(e => e.NacinPlacanje)
+                entity.Property(e => e.NacinPlacanja)
                     .IsRequired()
                     .HasColumnType("varchar(3)")
                     .HasCharSet("utf8")
@@ -468,14 +470,14 @@ namespace SmartDoc.Models
 
                 entity.Property(e => e.Racun).HasColumnType("int(11)");
 
-                entity.HasOne(d => d.NacinPlacanjeNavigation)
-                    .WithMany()
-                    .HasForeignKey(d => d.NacinPlacanje)
+                entity.HasOne(d => d.NacinPlacanjaNavigation)
+                    .WithMany(p => p.RacuniPlacanja)
+                    .HasForeignKey(d => d.NacinPlacanja)
                     .OnDelete(DeleteBehavior.ClientSetNull)
                     .HasConstraintName("FK_RacuniPlacanja2");
 
                 entity.HasOne(d => d.RacunNavigation)
-                    .WithMany()
+                    .WithMany(p => p.RacuniPlacanja)
                     .HasForeignKey(d => d.Racun)
                     .OnDelete(DeleteBehavior.ClientSetNull)
                     .HasConstraintName("FK_RacuniPlacanja");
@@ -483,8 +485,6 @@ namespace SmartDoc.Models
 
             modelBuilder.Entity<RacuniStavke>(entity =>
             {
-                entity.HasNoKey();
-
                 entity.HasIndex(e => e.DoktorId)
                     .HasName("FK_RacuniStavke4");
 
@@ -502,6 +502,10 @@ namespace SmartDoc.Models
 
                 entity.HasIndex(e => e.RobaId)
                     .HasName("FK_StavkeRacuna_RobaID");
+
+                entity.Property(e => e.Id)
+                    .HasColumnName("ID")
+                    .HasColumnType("int(11)");
 
                 entity.Property(e => e.Cijena).HasColumnType("decimal(14,2)");
 
@@ -546,34 +550,34 @@ namespace SmartDoc.Models
                     .HasDefaultValueSql("CURRENT_TIMESTAMP");
 
                 entity.HasOne(d => d.Doktor)
-                    .WithMany()
+                    .WithMany(p => p.RacuniStavkeDoktor)
                     .HasForeignKey(d => d.DoktorId)
                     .HasConstraintName("FK_RacuniStavke4");
 
                 entity.HasOne(d => d.Kreator)
-                    .WithMany()
+                    .WithMany(p => p.RacuniStavkeKreator)
                     .HasForeignKey(d => d.KreatorId)
                     .HasConstraintName("FK_RacuniStavke5");
 
                 entity.HasOne(d => d.Modifikator)
-                    .WithMany()
+                    .WithMany(p => p.RacuniStavkeModifikator)
                     .HasForeignKey(d => d.ModifikatorId)
                     .HasConstraintName("FK_RacuniStavke6");
 
                 entity.HasOne(d => d.PdvstopaNavigation)
-                    .WithMany()
+                    .WithMany(p => p.RacuniStavke)
                     .HasForeignKey(d => d.Pdvstopa)
                     .OnDelete(DeleteBehavior.ClientSetNull)
                     .HasConstraintName("FK_RacuniStavke3");
 
                 entity.HasOne(d => d.Racun)
-                    .WithMany()
+                    .WithMany(p => p.RacuniStavke)
                     .HasForeignKey(d => d.RacunId)
                     .OnDelete(DeleteBehavior.ClientSetNull)
                     .HasConstraintName("FK_RacuniStavke");
 
                 entity.HasOne(d => d.Roba)
-                    .WithMany()
+                    .WithMany(p => p.RacuniStavke)
                     .HasForeignKey(d => d.RobaId)
                     .OnDelete(DeleteBehavior.ClientSetNull)
                     .HasConstraintName("FK_RacuniStavke2");

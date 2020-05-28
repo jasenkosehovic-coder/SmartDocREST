@@ -5,6 +5,7 @@ namespace SmartDoc.Models
 {
     public partial class RacuniStavke
     {
+        public int Id { get; set; }
         public int RacunId { get; set; }
         public int RobaId { get; set; }
         public decimal Kolicina { get; set; }

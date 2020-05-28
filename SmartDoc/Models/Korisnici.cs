@@ -13,6 +13,9 @@ namespace SmartDoc.Models
             PacijentiModifikator = new HashSet<Pacijenti>();
             RacuniKreator = new HashSet<Racuni>();
             RacuniModifikator = new HashSet<Racuni>();
+            RacuniStavkeDoktor = new HashSet<RacuniStavke>();
+            RacuniStavkeKreator = new HashSet<RacuniStavke>();
+            RacuniStavkeModifikator = new HashSet<RacuniStavke>();
             RobaKreator = new HashSet<Roba>();
             RobaModifikator = new HashSet<Roba>();
         }
@@ -46,6 +49,9 @@ namespace SmartDoc.Models
         public virtual ICollection<Pacijenti> PacijentiModifikator { get; set; }
         public virtual ICollection<Racuni> RacuniKreator { get; set; }
         public virtual ICollection<Racuni> RacuniModifikator { get; set; }
+        public virtual ICollection<RacuniStavke> RacuniStavkeDoktor { get; set; }
+        public virtual ICollection<RacuniStavke> RacuniStavkeKreator { get; set; }
+        public virtual ICollection<RacuniStavke> RacuniStavkeModifikator { get; set; }
         public virtual ICollection<Roba> RobaKreator { get; set; }
         public virtual ICollection<Roba> RobaModifikator { get; set; }
     }

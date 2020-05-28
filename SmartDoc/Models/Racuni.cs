@@ -7,10 +7,10 @@ namespace SmartDoc.Models
     {
         public Racuni()
         {
-            RacuniStavke = new HashSet<RacuniStavke>();
             RacuniPlacanja = new HashSet<RacuniPlacanja>();
-
+            RacuniStavke = new HashSet<RacuniStavke>();
         }
+
         public int Id { get; set; }
         public DateTime Datum { get; set; }
         public decimal Vrijednost { get; set; }
@@ -30,7 +30,7 @@ namespace SmartDoc.Models
         public virtual Korisnici Kreator { get; set; }
         public virtual Korisnici Modifikator { get; set; }
         public virtual Pacijenti PacijentNavigation { get; set; }
-        public virtual ICollection<RacuniStavke> RacuniStavke { get; set; }
         public virtual ICollection<RacuniPlacanja> RacuniPlacanja { get; set; }
+        public virtual ICollection<RacuniStavke> RacuniStavke { get; set; }
     }
 }

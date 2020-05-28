@@ -7,6 +7,7 @@ namespace SmartDoc.Models
     {
         public Pdvstope()
         {
+            RacuniStavke = new HashSet<RacuniStavke>();
             Roba = new HashSet<Roba>();
         }
 
@@ -15,6 +16,7 @@ namespace SmartDoc.Models
         public string Naziv { get; set; }
         public string Opis { get; set; }
 
+        public virtual ICollection<RacuniStavke> RacuniStavke { get; set; }
         public virtual ICollection<Roba> Roba { get; set; }
     }
 }

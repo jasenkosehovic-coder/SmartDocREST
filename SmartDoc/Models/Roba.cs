@@ -5,6 +5,11 @@ namespace SmartDoc.Models
 {
     public partial class Roba
     {
+        public Roba()
+        {
+            RacuniStavke = new HashSet<RacuniStavke>();
+        }
+
         public int Id { get; set; }
         public string Sifra { get; set; }
         public string Naziv { get; set; }
@@ -27,5 +32,6 @@ namespace SmartDoc.Models
         public virtual Korisnici Modifikator { get; set; }
         public virtual Pdvstope PdvstopaNavigation { get; set; }
         public virtual TipoviRobe TipRobeNavigation { get; set; }
+        public virtual ICollection<RacuniStavke> RacuniStavke { get; set; }
     }
 }
