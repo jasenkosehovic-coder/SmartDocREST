@@ -1,0 +1,10 @@
+﻿#Generate models
+Scaffold-DbContext "Server=localhost;Port=3306;User=as_mir09;Password=6asp2nk;Database=SmartDoc;SslMode=none;" Pomelo.EntityFrameworkCore.MySql -OutputDir ./Models
+        public Racuni()
+        {
+            RacuniStavke = new HashSet<RacuniStavke>();
+            RacuniPlacanja = new HashSet<RacuniPlacanja>();
+
+        }
+        public virtual ICollection<RacuniStavke> RacuniStavke { get; set; }
+        public virtual ICollection<RacuniPlacanja> RacuniPlacanja { get; set; }
