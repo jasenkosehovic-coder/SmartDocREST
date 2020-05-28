@@ -31,6 +31,7 @@ namespace SmartDoc
                 options.UseMySql(Configuration.GetConnectionString("DefaultConnection"));
             });
             services.AddControllers();
+            services.AddSwaggerDocument();
         }
 
         // This method gets called by the runtime. Use this method to configure the HTTP request pipeline.
@@ -51,6 +52,9 @@ namespace SmartDoc
             {
                 endpoints.MapControllers();
             });
+
+            app.UseOpenApi();
+            app.UseSwaggerUi3();
         }
     }
 }
