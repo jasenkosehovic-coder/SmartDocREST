@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -9,6 +10,7 @@ using SmartDoc.Models;
 
 namespace SmartDoc.Controllers
 {
+    [Authorize]
     [Route("api/[controller]")]
     [ApiController]
     public class KorisnicisController : ControllerBase
@@ -28,6 +30,7 @@ namespace SmartDoc.Controllers
         }
 
         // GET: api/Korisnicis/5
+        [AllowAnonymous]
         [HttpGet("{id}")]
         public async Task<ActionResult<Korisnici>> GetKorisnici(int id)
         {
