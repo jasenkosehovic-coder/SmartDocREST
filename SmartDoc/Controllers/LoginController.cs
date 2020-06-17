@@ -24,7 +24,7 @@ namespace SmartDoc.Controllers
         private IConfiguration _config;
         private readonly SmartDocContext _context;
 
-        public LoginController(IConfiguration config, SmartDocContext context) 
+        public LoginController(IConfiguration config, SmartDocContext context)
         {
             _config = config;
             _context = context;
@@ -35,24 +35,49 @@ namespace SmartDoc.Controllers
         {
             IActionResult response = Unauthorized();
             var user = _context.Korisnici.Where(e => e.KorisnickoIme == username && e.Lozinka == password).SingleOrDefault();
-            if(user!=null)
+            if (user != null)
             {
-                var tokenStr = GenerateJSONWebToken(user);
-                response = Ok(new { token = tokenStr, user });
+                response = Ok(new { token = GenerateJSONWebToken(user) });
             }
             return response;
         }
 
         [HttpPost]
-        public IActionResult login(string username, string password)
+        public IActionResult login()
         {
             IActionResult response = Unauthorized();
-            var user = _context.Korisnici.Where(e => e.KorisnickoIme == username && e.Lozinka == password).SingleOrDefault();
-            if (user != null)
+            var header = Request.Headers["Authorization"];
+            if (header.ToString().StartsWith("Basic"))
             {
-                var tokenStr = GenerateJSONWebToken(user);
-                response = Ok(new { token = tokenStr });
+                var credValue = header.ToString().Substring("Basic ".Length).Trim();
+                string[] userAndPass = Encoding.UTF8.GetString(Convert.FromBase64String(credValue)).Split(":");
+                var user = _context.Korisnici.Where(e => e.KorisnickoIme == userAndPass[0] && e.Lozinka == userAndPass[1]).SingleOrDefault();
+                if (user != null)
+                {
+                    var securityKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_config["Jwt:Key"]));
+                    var credentials = new SigningCredentials(securityKey, SecurityAlgorithms.HmacSha256);
+
+                    var claimsData = new[] {
+                        new Claim(JwtRegisteredClaimNames.Sub, user.KorisnickoIme),
+                        new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString())
+                    };
+
+                    var token = new JwtSecurityToken(
+                        issuer: _config["Jwt:Issuer"],
+                        audience: _config["Jwt:Issuer"],
+                        claims: claimsData,
+                        expires: DateTime.Now.AddMinutes(30),
+                        signingCredentials: credentials);
+
+                    response = Ok(new
+                    {
+                        token = new JwtSecurityTokenHandler().WriteToken(token),
+                        expiration = token.ValidTo,
+                        user = user
+                });
+                }
             }
+
             return response;
         }
 
@@ -61,25 +86,22 @@ namespace SmartDoc.Controllers
             var securityKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_config["Jwt:Key"]));
             var credentials = new SigningCredentials(securityKey, SecurityAlgorithms.HmacSha256);
 
-            var claims = new[]
-            {
-                new Claim(JwtRegisteredClaimNames.Sub, user.KorisnickoIme),
-                new Claim(JwtRegisteredClaimNames.Email, user.Mail),
-                new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString())
-            };
+            var claimsData = new[] {
+                        new Claim(JwtRegisteredClaimNames.Sub, user.KorisnickoIme),
+                        new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString())
+                    };
 
             var token = new JwtSecurityToken(
                 issuer: _config["Jwt:Issuer"],
                 audience: _config["Jwt:Issuer"],
-                claims,
+                claims: claimsData,
                 expires: DateTime.Now.AddMinutes(30),
                 signingCredentials: credentials);
 
-            var encodetoken = new JwtSecurityTokenHandler().WriteToken(token);
-            return encodetoken;
+            return new JwtSecurityTokenHandler().WriteToken(token);
         }
 
-        [Authorize]
+        //[Authorize]
         [HttpPost("PostUser")]
         public string Post()
         {

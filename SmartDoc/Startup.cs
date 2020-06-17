@@ -1,5 +1,6 @@
 using System.Text;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Authentication.OAuth;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.EntityFrameworkCore;
@@ -26,35 +27,46 @@ namespace SmartDoc
             {
                 options.UseMySql(Configuration.GetConnectionString("DefaultConnection"));
             });
+
             services.AddControllers();
             
-            services.AddSwaggerDocument();
+            //services.AddSwaggerDocument();
 
-            services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
-                .AddJwtBearer(options =>
-                {
-                    options.TokenValidationParameters = new TokenValidationParameters()
-                    {
-                        ValidateIssuer = true,
-                        ValidateAudience = true,
-                        ValidateLifetime = true,
-                        ValidateIssuerSigningKey = true,
-                        ValidIssuer = Configuration["Jwt:Issuer"],
-                        ValidAudience = Configuration["Jwt:Audience"],
-                        IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(Configuration["Jwt:Key"]))
-                    };
-                });
-            services.AddMvc();
-
-            services.AddCors(options =>
+            services.AddAuthentication(options =>
             {
-                options.AddPolicy("CorsPolicy",
-                    builder => builder.WithOrigins("https://localhost:5001")
-                    .AllowAnyMethod()
-                    .AllowAnyHeader()
-                    .AllowCredentials().Build());
+                options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
+                options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
+                options.DefaultScheme = JwtBearerDefaults.AuthenticationScheme;
+            })
+            .AddJwtBearer(options =>
+            {
+                options.SaveToken = true;
+                options.RequireHttpsMetadata = true;
+                options.TokenValidationParameters = new TokenValidationParameters()
+                {
+                    ValidateIssuer = true,
+                    ValidateAudience = true,
+                    ValidateLifetime = true,
+                    ValidateIssuerSigningKey = true,
+                    ValidIssuer = Configuration["Jwt:Issuer"],
+                    ValidAudience = Configuration["Jwt:Audience"],
+                    IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(Configuration["Jwt:Key"]))
+                };
             });
 
+            //services.AddMvc(opt =>
+            //{
+            //    opt.EnableEndpointRouting = false;
+            //});
+
+            //services.AddCors(options =>
+            //{
+            //    options.AddPolicy("CorsPolicy",
+            //        builder => builder.WithOrigins("https://localhost:5001")
+            //        .AllowAnyMethod()
+            //        .AllowAnyHeader()
+            //        .AllowCredentials().Build());
+            //});
         }
 
         // This method gets called by the runtime. Use this method to configure the HTTP request pipeline.
@@ -64,25 +76,36 @@ namespace SmartDoc
             {
                 app.UseDeveloperExceptionPage();
             }
+            else
+            {
+                app.UseExceptionHandler("/Home/Error");
+                app.UseHsts();
+            }
 
             app.UseHttpsRedirection();
 
+            app.UseStaticFiles();
+
             app.UseRouting();
+
+            //app.UseAuthentication();
 
             app.UseAuthorization();
 
-            app.UseAuthentication();
-
-            app.UseCors("CorsPolicy");
-
             app.UseEndpoints(endpoints =>
             {
+                endpoints.MapDefaultControllerRoute().RequireAuthorization();
                 endpoints.MapControllers();
             });
 
-            app.UseOpenApi();
+            //app.UseCors("CorsPolicy");
 
-            app.UseSwaggerUi3();
+            //app.UseOpenApi();
+
+            //app.UseSwaggerUi3();
+
+            //app.UseMvc();
+
         }
     }
 }
