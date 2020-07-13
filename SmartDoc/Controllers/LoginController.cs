@@ -64,8 +64,9 @@ namespace SmartDoc.Controllers
 
                     var token = new JwtSecurityToken(
                         issuer: _config["Jwt:Issuer"],
-                        audience: _config["Jwt:Issuer"],
+                        audience: _config["Jwt:Audiance"],
                         claims: claimsData,
+                        notBefore: DateTime.Now,
                         expires: DateTime.Now.AddMinutes(30),
                         signingCredentials: credentials);
 
@@ -93,22 +94,13 @@ namespace SmartDoc.Controllers
 
             var token = new JwtSecurityToken(
                 issuer: _config["Jwt:Issuer"],
-                audience: _config["Jwt:Issuer"],
+                audience: _config["Jwt:Audiance"],
                 claims: claimsData,
+                notBefore: DateTime.Now,
                 expires: DateTime.Now.AddMinutes(30),
                 signingCredentials: credentials);
 
             return new JwtSecurityTokenHandler().WriteToken(token);
-        }
-
-        //[Authorize]
-        [HttpPost("PostUser")]
-        public string Post()
-        {
-            var identity = HttpContext.User.Identity as ClaimsIdentity;
-            IList<Claim> claim = identity.Claims.ToList();
-            var userName = claim[0].Value;
-            return "Welcome to: " + userName;
         }
 
         [Authorize]

@@ -1,8 +1,11 @@
+using System;
 using System.Text;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authentication.OAuth;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -28,50 +31,58 @@ namespace SmartDoc
                 options.UseMySql(Configuration.GetConnectionString("DefaultConnection"));
             });
 
-            services.AddControllers();
-            
-            //services.AddSwaggerDocument();
-
-            services.AddAuthentication(options =>
+            services.Configure<IdentityOptions>(options =>
             {
-                options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
-                options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
-                options.DefaultScheme = JwtBearerDefaults.AuthenticationScheme;
-            })
-            .AddJwtBearer(options =>
-            {
-                options.SaveToken = true;
-                options.RequireHttpsMetadata = true;
-                options.TokenValidationParameters = new TokenValidationParameters()
-                {
-                    ValidateIssuer = true,
-                    ValidateAudience = true,
-                    ValidateLifetime = true,
-                    ValidateIssuerSigningKey = true,
-                    ValidIssuer = Configuration["Jwt:Issuer"],
-                    ValidAudience = Configuration["Jwt:Audience"],
-                    IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(Configuration["Jwt:Key"]))
-                };
+                options.Password.RequireDigit = false;
+                options.Password.RequireNonAlphanumeric = false;
+                options.Password.RequireLowercase = false;
+                options.Password.RequireUppercase = false;
+                options.Password.RequiredLength = 4;
             });
 
-            //services.AddMvc(opt =>
-            //{
-            //    opt.EnableEndpointRouting = false;
-            //});
+            //default
+            services.AddControllers();
+            
+            services.AddSwaggerDocument();
 
-            //services.AddCors(options =>
-            //{
-            //    options.AddPolicy("CorsPolicy",
-            //        builder => builder.WithOrigins("https://localhost:5001")
-            //        .AllowAnyMethod()
-            //        .AllowAnyHeader()
-            //        .AllowCredentials().Build());
-            //});
+            services.AddAuthentication("OAuth")
+            .AddJwtBearer("OAuth", options =>
+            {
+                //options.SaveToken = false;
+                //options.RequireHttpsMetadata = false;
+                options.TokenValidationParameters = new TokenValidationParameters()
+                {
+                    //ValidateIssuer = false,
+                    //ValidateAudience = false,
+                    //ValidateLifetime = true,
+                    //ValidateIssuerSigningKey = true,
+                    ValidIssuer = Configuration["Jwt:Issuer"],
+                    ValidAudience = Configuration["Jwt:Audiance"],
+                    ClockSkew = TimeSpan.Zero,
+                    IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(Configuration["Jwt:Key"]))
+                };
+            }
+            );
+
+            services.AddCors();
         }
 
         // This method gets called by the runtime. Use this method to configure the HTTP request pipeline.
         public void Configure(IApplicationBuilder app, IWebHostEnvironment env)
         {
+            app.Use(async (ctx, next) =>
+            {
+                await next();
+                if (ctx.Response.StatusCode == 204)
+                    ctx.Response.ContentLength = 0;
+            });
+
+            app.UseCors(builder =>
+            builder.WithOrigins(Configuration["ClientURL"].ToString())
+                    .AllowAnyMethod()
+                    .AllowAnyHeader());
+
+            //default
             if (env.IsDevelopment())
             {
                 app.UseDeveloperExceptionPage();
@@ -81,31 +92,23 @@ namespace SmartDoc
                 app.UseExceptionHandler("/Home/Error");
                 app.UseHsts();
             }
-
             app.UseHttpsRedirection();
-
-            app.UseStaticFiles();
-
             app.UseRouting();
-
-            //app.UseAuthentication();
-
+            //ko si?
+            app.UseAuthentication();
+            //sta ti je dozvoljeno?
             app.UseAuthorization();
-
             app.UseEndpoints(endpoints =>
             {
                 endpoints.MapDefaultControllerRoute().RequireAuthorization();
                 endpoints.MapControllers();
             });
 
-            //app.UseCors("CorsPolicy");
+            app.UseStaticFiles();
 
-            //app.UseOpenApi();
+            app.UseOpenApi();
 
-            //app.UseSwaggerUi3();
-
-            //app.UseMvc();
-
+            app.UseSwaggerUi3();
         }
     }
 }
