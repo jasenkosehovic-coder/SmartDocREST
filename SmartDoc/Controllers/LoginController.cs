@@ -54,6 +54,14 @@ namespace SmartDoc.Controllers
                 var user = _context.Korisnici.Where(e => e.KorisnickoIme == userAndPass[0] && e.Lozinka == userAndPass[1]).SingleOrDefault();
                 if (user != null)
                 {
+                    string rola = "";
+                    if (user.Administrator)
+                        rola = "Administrator";
+                    else if (user.Doktor)
+                        rola += " Doktor";
+                    else
+                        rola += user.Funkcija;
+
                     var securityKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_config["Jwt:Key"]));
                     var credentials = new SigningCredentials(securityKey, SecurityAlgorithms.HmacSha256);
 
@@ -67,15 +75,20 @@ namespace SmartDoc.Controllers
                         audience: _config["Jwt:Audiance"],
                         claims: claimsData,
                         notBefore: DateTime.Now,
-                        expires: DateTime.Now.AddMinutes(30),
+                        expires: DateTime.Now.AddMinutes(5),
                         signingCredentials: credentials);
 
                     response = Ok(new
                     {
                         token = new JwtSecurityTokenHandler().WriteToken(token),
                         expiration = token.ValidTo,
-                        user = user
-                });
+                        currentUser = user.KorisnickoIme,
+                        typeOfUser = rola,
+                        imePrezime = user.ImePrezime,
+                        admin = user.Administrator,
+                        doktor = user.Doktor
+
+                    });
                 }
             }
 
