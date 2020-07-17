@@ -1,2 +1,14 @@
-﻿#Generate models
+﻿#Generate models Packet manager mysql
 Scaffold-DbContext "Server=localhost;Port=3306;User=as_mir09;Password=6asp2nk;Database=SmartDoc;SslMode=none;" Pomelo.EntityFrameworkCore.MySql -OutputDir ./Models
+#update model
+Scaffold-DbContext "Server=localhost;Port=3306;User=as_mir09;Password=6asp2nk;Database=SmartDoc;SslMode=none;" Pomelo.EntityFrameworkCore.MySql -OutputDir ./Models -Force
+
+#Generate update model command prompt mysql mssql
+dotnet ef dbcontext scaffold "Server=localhost;Port=3306;User=as_mir09;Password=6asp2nk;Database=SmartDoc;SslMode=none;" Pomelo.EntityFrameworkCore.MySql -o ./Models -f
+Scaffold-DbContext "Server=localhost;Port=3306;User=as_mir09;Password=6asp2nk;Database=SmartDoc;SslMode=none;" Pomelo.EntityFrameworkCore.MySql -OutputDir ./Models -Force
+
+#update mysql model with button
+title:	Update DbContext
+command:	dotnet.exe
+arguments:	ef DbContext scaffold "Server=localhost;Port=3306;User=as_mir09;Password=6asp2nk;Database=SmartDoc;SslMode=none;" Pomelo.EntityFrameworkCore.MySql --output-dir=./Models --force
+Initial directory:	$(ProjectDir)

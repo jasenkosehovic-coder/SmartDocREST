@@ -31,10 +31,11 @@ namespace SmartDoc.Models
 
         protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
         {
-            //if (!optionsBuilder.IsConfigured)
-            //{
-            //    optionsBuilder.UseMySql("server=localhost;port=3306;user=as_mir09;password=6asp2nk;database=SmartDoc;sslmode=none", x => x.ServerVersion("5.7.13-mysql"));
-            //}
+            if (!optionsBuilder.IsConfigured)
+            {
+#warning To protect potentially sensitive information in your connection string, you should move it out of source code. See http://go.microsoft.com/fwlink/?LinkId=723263 for guidance on storing connection strings.
+                optionsBuilder.UseMySql("server=localhost;port=3306;user=as_mir09;password=6asp2nk;database=SmartDoc;sslmode=none", x => x.ServerVersion("5.7.13-mysql"));
+            }
         }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -244,6 +245,18 @@ namespace SmartDoc.Models
                 entity.Property(e => e.NazivEn)
                     .HasColumnName("NazivEN")
                     .HasColumnType("varchar(60)")
+                    .HasCharSet("utf8")
+                    .HasCollation("utf8_general_ci");
+
+                entity.Property(e => e.Opis)
+                    .HasColumnType("varchar(200)")
+                    .HasCharSet("utf8")
+                    .HasCollation("utf8_general_ci");
+
+                entity.Property(e => e.Slika).HasColumnType("blob");
+
+                entity.Property(e => e.Telefon)
+                    .HasColumnType("varchar(20)")
                     .HasCharSet("utf8")
                     .HasCollation("utf8_general_ci");
             });

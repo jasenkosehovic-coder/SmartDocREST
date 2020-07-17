@@ -75,7 +75,7 @@ namespace SmartDoc.Controllers
                         audience: _config["Jwt:Audiance"],
                         claims: claimsData,
                         notBefore: DateTime.Now,
-                        expires: DateTime.Now.AddMinutes(5),
+                        expires: DateTime.Now.AddMinutes(30),
                         signingCredentials: credentials);
 
                     response = Ok(new
