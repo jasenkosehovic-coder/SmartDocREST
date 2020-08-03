@@ -78,7 +78,7 @@ namespace SmartDoc
             });
 
             app.UseCors(builder =>
-            builder.WithOrigins(Configuration["ClientURL"].ToString())
+            builder.WithOrigins(Configuration["AllowedHosts"])
                     .AllowAnyMethod()
                     .AllowAnyHeader());
 
