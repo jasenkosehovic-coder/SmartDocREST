@@ -123,6 +123,15 @@ namespace SmartDoc.Models
                     .HasCharSet("utf8")
                     .HasCollation("utf8_general_ci");
 
+                entity.Property(e => e.Aktivan)
+                    .IsRequired()
+                    .HasDefaultValueSql("'1'");
+
+                entity.Property(e => e.Edukacija)
+                    .HasColumnType("varchar(300)")
+                    .HasCharSet("utf8")
+                    .HasCollation("utf8_general_ci");
+
                 entity.Property(e => e.Funkcija)
                     .HasColumnType("varchar(30)")
                     .HasCharSet("utf8")
@@ -131,6 +140,11 @@ namespace SmartDoc.Models
                 entity.Property(e => e.ImePrezime)
                     .IsRequired()
                     .HasColumnType("varchar(50)")
+                    .HasCharSet("utf8")
+                    .HasCollation("utf8_general_ci");
+
+                entity.Property(e => e.Iskustvo)
+                    .HasColumnType("varchar(300)")
                     .HasCharSet("utf8")
                     .HasCollation("utf8_general_ci");
 
@@ -163,6 +177,18 @@ namespace SmartDoc.Models
                     .HasColumnType("varchar(2)")
                     .HasCharSet("utf8")
                     .HasCollation("utf8_general_ci");
+
+                entity.Property(e => e.Opis)
+                    .HasColumnType("varchar(300)")
+                    .HasCharSet("utf8")
+                    .HasCollation("utf8_general_ci");
+
+                entity.Property(e => e.Pol)
+                    .HasColumnType("varchar(10)")
+                    .HasCharSet("utf8")
+                    .HasCollation("utf8_general_ci");
+
+                entity.Property(e => e.Rodjendan).HasColumnType("date");
 
                 entity.Property(e => e.Slika).HasColumnType("blob");
 

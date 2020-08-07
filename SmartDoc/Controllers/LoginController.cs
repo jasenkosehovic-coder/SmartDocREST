@@ -52,9 +52,13 @@ namespace SmartDoc.Controllers
             {
                 var credValue = header.ToString().Substring("Basic ".Length).Trim();
                 string[] userAndPass = Encoding.UTF8.GetString(Convert.FromBase64String(credValue)).Split(":");
-                var user = _context.Korisnici.Where(e => e.KorisnickoIme == userAndPass[0] && e.Lozinka == userAndPass[1]).SingleOrDefault();
+                var user = _context.Korisnici.Where(e => e.KorisnickoIme == userAndPass[0] && e.Lozinka == userAndPass[1] && e.Aktivan == true).SingleOrDefault();
                 if (user != null)
                 {
+                    user.Prijavljen = true;
+                    user.ZadnjaPrijava = DateTime.Now;
+                    _context.SaveChanges();
+
                     string rola = "";
                     if (user.Administrator)
                         rola = "Administrator";

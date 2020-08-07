@@ -24,17 +24,23 @@ namespace SmartDoc.Models
         public string ImePrezime { get; set; }
         public string KorisnickoIme { get; set; }
         public string Lozinka { get; set; }
+        public string Pol { get; set; }
         public string Mail { get; set; }
         public string Telefon { get; set; }
         public string Adresa { get; set; }
+        public DateTime? Rodjendan { get; set; }
         public string Odjel { get; set; }
         public string Specijalizacija { get; set; }
         public bool Administrator { get; set; }
         public bool Doktor { get; set; }
         public string Funkcija { get; set; }
+        public string Iskustvo { get; set; }
+        public string Edukacija { get; set; }
+        public string Opis { get; set; }
         public bool? Prijavljen { get; set; }
         public DateTime? ZadnjaPrijava { get; set; }
         public byte[] Slika { get; set; }
+        public bool? Aktivan { get; set; }
         public int? KreatorId { get; set; }
         public int? ModifikatorId { get; set; }
         public DateTime? VrijemeKreiranja { get; set; }

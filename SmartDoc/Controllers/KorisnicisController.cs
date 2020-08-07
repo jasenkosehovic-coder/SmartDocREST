@@ -22,13 +22,13 @@ namespace SmartDoc.Controllers
             _context = context;
         }
 
-        // GET: api/Korisnicis
+        // GET: api/Korisnicis/GetDoctors
         [HttpGet("GetDoctors")]
         public async Task<ActionResult> GetDoctors()
         {
             var doc = from a in _context.Korisnici
                         join b in _context.Odjeli on a.Odjel equals b.Sifra
-                        where a.Doktor == true
+                        where a.Doktor == true && a.Aktivan == true
                         select new
                         {
                             id = a.Id,
@@ -43,6 +43,36 @@ namespace SmartDoc.Controllers
                             img = a.Slika,
                             date = a.VrijemeKreiranja
                         };
+
+            return Ok(await doc.ToListAsync());
+        }
+
+        // GET: api/Korisnicis/GetDoctorsFull/5
+        [HttpGet("GetDoctorsFull{id}")]
+        public async Task<ActionResult> GetDoctorFull(int id)
+        {
+            var doc = from a in _context.Korisnici
+                      join b in _context.Odjeli on a.Odjel equals b.Sifra
+                      where a.Id == id && a.Aktivan == true
+                      select new
+                      {
+                          id = a.Id,
+                          name = a.ImePrezime,
+                          email = a.Mail,
+                          mobile = a.Telefon,
+                          address = a.Adresa,
+                          department = a.Odjel,
+                          departmentBS = b.NazivBs,
+                          departmentEN = b.NazivEn,
+                          specialization = a.Specijalizacija,
+                          img = a.Slika,
+                          created = a.VrijemeKreiranja,
+                          gender = a.Pol,
+                          birth = a.Rodjendan,
+                          education = a.Edukacija,
+                          about = a.Opis,
+                          expiriance = a.Iskustvo
+                      };
 
             return Ok(await doc.ToListAsync());
         }
