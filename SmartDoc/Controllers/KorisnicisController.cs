@@ -23,6 +23,31 @@ namespace SmartDoc.Controllers
         }
 
         // GET: api/Korisnicis
+        [HttpGet("GetDoctors")]
+        public async Task<ActionResult> GetDoctors()
+        {
+            var doc = from a in _context.Korisnici
+                        join b in _context.Odjeli on a.Odjel equals b.Sifra
+                        where a.Doktor == true
+                        select new
+                        {
+                            id = a.Id,
+                            name = a.ImePrezime,
+                            email = a.Mail,
+                            mobile = a.Telefon,
+                            address = a.Adresa,
+                            department = a.Odjel,
+                            departmentBS = b.NazivBs,
+                            departmentEN = b.NazivEn,
+                            specialization = a.Specijalizacija,
+                            img = a.Slika,
+                            date = a.VrijemeKreiranja
+                        };
+
+            return Ok(await doc.ToListAsync());
+        }
+
+        // GET: api/Korisnicis
         [HttpGet]
         public async Task<ActionResult<IEnumerable<Korisnici>>> GetKorisnici()
         {

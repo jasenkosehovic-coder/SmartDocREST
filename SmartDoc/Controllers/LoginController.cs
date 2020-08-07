@@ -30,6 +30,7 @@ namespace SmartDoc.Controllers
             _context = context;
         }
 
+        [Authorize]
         [HttpGet]
         public IActionResult Login(string username, string password)
         {

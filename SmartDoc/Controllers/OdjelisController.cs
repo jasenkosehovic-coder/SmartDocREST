@@ -24,9 +24,16 @@ namespace SmartDoc.Controllers
 
         // GET: api/Odjelis
         [HttpGet]
-        public async Task<ActionResult<IEnumerable<Odjeli>>> GetOdjeli()
+        public async Task<ActionResult> GetOdjeli()
         {
-            return await _context.Odjeli.ToListAsync();
+            return Ok(await _context.Odjeli.Select(s => new {
+                Sifra = s.Sifra,
+                NazivBs = s.NazivBs,
+                NazivEn = s.NazivEn,
+                Opis = s.Opis,
+                Telefon = s.Telefon,
+                Slika = s.Slika
+            }).ToListAsync());
         }
 
         // GET: api/Odjelis/5
