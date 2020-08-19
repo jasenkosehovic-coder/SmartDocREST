@@ -47,8 +47,8 @@ namespace SmartDoc.Controllers
             return Ok(await doc.ToListAsync());
         }
 
-        // GET: api/Korisnicis/GetDoctorsFull/5
-        [HttpGet("GetDoctorsFull{id}")]
+        // GET: api/Korisnicis/GetDoctorFull/2
+        [HttpGet("GetDoctorFull/{id}")]
         public async Task<ActionResult> GetDoctorFull(int id)
         {
             var doc = from a in _context.Korisnici
@@ -66,12 +66,13 @@ namespace SmartDoc.Controllers
                           departmentEN = b.NazivEn,
                           specialization = a.Specijalizacija,
                           img = a.Slika,
-                          created = a.VrijemeKreiranja,
+                          date = a.VrijemeKreiranja,
                           gender = a.Pol,
                           birth = a.Rodjendan,
                           education = a.Edukacija,
                           about = a.Opis,
-                          expiriance = a.Iskustvo
+                          expiriance = a.Iskustvo,
+                          degree = a.Diploma
                       };
 
             return Ok(await doc.ToListAsync());
@@ -85,7 +86,6 @@ namespace SmartDoc.Controllers
         }
 
         // GET: api/Korisnicis/5
-        [AllowAnonymous]
         [HttpGet("{id}")]
         public async Task<ActionResult<Korisnici>> GetKorisnici(int id)
         {

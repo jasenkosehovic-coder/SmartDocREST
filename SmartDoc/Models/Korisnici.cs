@@ -34,6 +34,7 @@ namespace SmartDoc.Models
         public bool Administrator { get; set; }
         public bool Doktor { get; set; }
         public string Funkcija { get; set; }
+        public string Diploma { get; set; }
         public string Iskustvo { get; set; }
         public string Edukacija { get; set; }
         public string Opis { get; set; }

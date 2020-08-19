@@ -43,6 +43,46 @@ namespace SmartDoc.Controllers
             return response;
         }
 
+        // GET: api/Login/GetCurrentUser/2
+        [Authorize]
+        [HttpGet("GetCurrentUser/{id}")]
+        public IActionResult GetCurrentUser(int id)
+        {
+            var doc = from a in _context.Korisnici
+                      join b in _context.Odjeli on a.Odjel equals b.Sifra
+                      where a.Id == id && a.Aktivan == true
+                      select new
+                      {
+                          id = a.Id,
+                          name = a.ImePrezime,
+                          email = a.Mail,
+                          mobile = a.Telefon,
+                          address = a.Adresa,
+                          department = a.Odjel,
+                          specialization = a.Specijalizacija,
+                          img = a.Slika,
+                          date = a.VrijemeKreiranja,
+                          gender = a.Pol,
+                      };
+
+            return Ok(doc);
+        }
+
+        // PUT: api/Login/logout/2
+        [Authorize]
+        [HttpPut("Logout/{id}")]
+        public IActionResult logout(int id)
+        {
+            var user = _context.Korisnici.Where(e => e.Id == id && e.Aktivan == true).SingleOrDefault();
+            if (user != null)
+            {
+                user.Prijavljen = false;
+                _context.SaveChanges();
+                return Ok();
+            }
+            return NotFound();
+        }
+
         [HttpPost]
         public IActionResult login()
         {
@@ -91,7 +131,8 @@ namespace SmartDoc.Controllers
                         typeOfUser = rola,
                         imePrezime = user.ImePrezime,
                         admin = user.Administrator,
-                        doktor = user.Doktor
+                        doktor = user.Doktor,
+                        id = user.Id
 
                     });
                 }

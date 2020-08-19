@@ -33,6 +33,7 @@ namespace SmartDoc.Models
         {
             if (!optionsBuilder.IsConfigured)
             {
+#warning To protect potentially sensitive information in your connection string, you should move it out of source code. See http://go.microsoft.com/fwlink/?LinkId=723263 for guidance on storing connection strings.
                 optionsBuilder.UseMySql("server=localhost;port=3306;user=as_mir09;password=6asp2nk;database=SmartDoc;sslmode=none", x => x.ServerVersion("5.7.13-mysql"));
             }
         }
@@ -127,8 +128,13 @@ namespace SmartDoc.Models
                     .IsRequired()
                     .HasDefaultValueSql("'1'");
 
+                entity.Property(e => e.Diploma)
+                    .HasColumnType("varchar(50)")
+                    .HasCharSet("utf8")
+                    .HasCollation("utf8_general_ci");
+
                 entity.Property(e => e.Edukacija)
-                    .HasColumnType("varchar(300)")
+                    .HasColumnType("varchar(500)")
                     .HasCharSet("utf8")
                     .HasCollation("utf8_general_ci");
 
@@ -144,7 +150,7 @@ namespace SmartDoc.Models
                     .HasCollation("utf8_general_ci");
 
                 entity.Property(e => e.Iskustvo)
-                    .HasColumnType("varchar(300)")
+                    .HasColumnType("varchar(500)")
                     .HasCharSet("utf8")
                     .HasCollation("utf8_general_ci");
 
@@ -179,7 +185,7 @@ namespace SmartDoc.Models
                     .HasCollation("utf8_general_ci");
 
                 entity.Property(e => e.Opis)
-                    .HasColumnType("varchar(300)")
+                    .HasColumnType("varchar(500)")
                     .HasCharSet("utf8")
                     .HasCollation("utf8_general_ci");
 
@@ -193,7 +199,7 @@ namespace SmartDoc.Models
                 entity.Property(e => e.Slika).HasColumnType("blob");
 
                 entity.Property(e => e.Specijalizacija)
-                    .HasColumnType("varchar(50)")
+                    .HasColumnType("varchar(100)")
                     .HasCharSet("utf8")
                     .HasCollation("utf8_general_ci");
 
