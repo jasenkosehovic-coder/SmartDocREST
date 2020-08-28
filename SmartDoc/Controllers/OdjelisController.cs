@@ -27,12 +27,12 @@ namespace SmartDoc.Controllers
         public async Task<ActionResult> GetOdjeli()
         {
             return Ok(await _context.Odjeli.Select(s => new {
-                Sifra = s.Sifra,
-                NazivBs = s.NazivBs,
-                NazivEn = s.NazivEn,
-                Opis = s.Opis,
-                Telefon = s.Telefon,
-                Slika = s.Slika
+                s.Sifra,
+                s.NazivBs,
+                s.NazivEn,
+                s.Opis,
+                s.Telefon,
+                s.Slika
             }).ToListAsync());
         }
 

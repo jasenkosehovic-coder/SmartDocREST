@@ -31,17 +31,17 @@ namespace SmartDoc.Controllers
                         where a.Doktor == true && a.Aktivan == true
                         select new
                         {
-                            id = a.Id,
-                            name = a.ImePrezime,
-                            email = a.Mail,
-                            mobile = a.Telefon,
-                            address = a.Adresa,
-                            department = a.Odjel,
+                            a.Id,
+                            a.ImePrezime,
+                            a.Mail,
+                            a.Telefon,
+                            a.Adresa,
+                            a.Odjel,
                             departmentBS = b.NazivBs,
                             departmentEN = b.NazivEn,
-                            specialization = a.Specijalizacija,
-                            img = a.Slika,
-                            date = a.VrijemeKreiranja
+                            a.Specijalizacija,
+                            a.Slika,
+                            a.VrijemeKreiranja
                         };
 
             return Ok(await doc.ToListAsync());
@@ -56,23 +56,25 @@ namespace SmartDoc.Controllers
                       where a.Id == id && a.Aktivan == true
                       select new
                       {
-                          id = a.Id,
-                          name = a.ImePrezime,
-                          email = a.Mail,
-                          mobile = a.Telefon,
-                          address = a.Adresa,
-                          department = a.Odjel,
+                          a.Id,
+                          a.ImePrezime,
+                          a.Mail,
+                          a.Telefon,
+                          a.Adresa,
+                          a.Odjel,
                           departmentBS = b.NazivBs,
                           departmentEN = b.NazivEn,
-                          specialization = a.Specijalizacija,
-                          img = a.Slika,
-                          date = a.VrijemeKreiranja,
-                          gender = a.Pol,
-                          birth = a.Rodjendan,
-                          education = a.Edukacija,
-                          about = a.Opis,
-                          expiriance = a.Iskustvo,
-                          degree = a.Diploma
+                          a.Specijalizacija,
+                          a.Slika,
+                          a.VrijemeKreiranja,
+                          a.Pol,
+                          a.Rodjendan,
+                          a.Edukacija,
+                          a.Opis,
+                          a.Iskustvo,
+                          a.Diploma,
+                          a.KorisnickoIme,
+                          a.Lozinka
                       };
 
             return Ok(await doc.ToListAsync());
@@ -99,26 +101,21 @@ namespace SmartDoc.Controllers
             return korisnici;
         }
 
-        // PUT: api/Korisnicis/5
+        // PUT: api/Korisnicis/update
         // To protect from overposting attacks, enable the specific properties you want to bind to, for
         // more details, see https://go.microsoft.com/fwlink/?linkid=2123754.
-        [HttpPut("{id}")]
-        public async Task<IActionResult> PutKorisnici(int id, Korisnici korisnici)
+        [HttpPut("update")]
+        public async Task<IActionResult> Update([FromBody] Korisnici korisnik)
         {
-            if (id != korisnici.Id)
-            {
-                return BadRequest();
-            }
-
-            _context.Entry(korisnici).State = EntityState.Modified;
-
             try
             {
+                _context.Entry(korisnik).State = EntityState.Modified;
                 await _context.SaveChangesAsync();
+                return Ok(korisnik);
             }
             catch (DbUpdateConcurrencyException)
             {
-                if (!KorisniciExists(id))
+                if (!KorisniciExists(korisnik.Id))
                 {
                     return NotFound();
                 }
@@ -127,24 +124,22 @@ namespace SmartDoc.Controllers
                     throw;
                 }
             }
-
-            return NoContent();
         }
 
-        // POST: api/Korisnicis
+        // POST: api/Korisnicis/create
         // To protect from overposting attacks, enable the specific properties you want to bind to, for
         // more details, see https://go.microsoft.com/fwlink/?linkid=2123754.
-        [HttpPost]
-        public async Task<ActionResult<Korisnici>> PostKorisnici(Korisnici korisnici)
+        [HttpPost("create")]
+        public async Task<ActionResult> create(Korisnici korisnik)
         {
-            _context.Korisnici.Add(korisnici);
+            _context.Korisnici.Add(korisnik);
             await _context.SaveChangesAsync();
 
-            return CreatedAtAction("GetKorisnici", new { id = korisnici.Id }, korisnici);
+            return Ok(korisnik);
         }
 
         // DELETE: api/Korisnicis/5
-        [HttpDelete("{id}")]
+        [HttpDelete("delete/{id}")]
         public async Task<ActionResult<Korisnici>> DeleteKorisnici(int id)
         {
             var korisnici = await _context.Korisnici.FindAsync(id);
