@@ -129,9 +129,12 @@ namespace SmartDoc.Controllers
         // POST: api/Korisnicis/create
         // To protect from overposting attacks, enable the specific properties you want to bind to, for
         // more details, see https://go.microsoft.com/fwlink/?linkid=2123754.
-        [HttpPost("create")]
-        public async Task<ActionResult> create(Korisnici korisnik)
+        [HttpPost("createDoctor")]
+        public async Task<ActionResult> create([FromBody] Korisnici korisnik)
         {
+            korisnik.Aktivan = true;
+            korisnik.Doktor = true;
+            korisnik.VrijemeKreiranja = DateTime.Now;
             _context.Korisnici.Add(korisnik);
             await _context.SaveChangesAsync();
 
@@ -151,7 +154,7 @@ namespace SmartDoc.Controllers
             _context.Korisnici.Remove(korisnici);
             await _context.SaveChangesAsync();
 
-            return korisnici;
+            return Ok(true);
         }
 
         private bool KorisniciExists(int id)
