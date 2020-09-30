@@ -74,7 +74,8 @@ namespace SmartDoc.Controllers
                           a.Iskustvo,
                           a.Diploma,
                           a.KorisnickoIme,
-                          a.Lozinka
+                          a.Lozinka,
+                          a.Aktivan
                       };
 
             return Ok(await doc.ToListAsync());
@@ -109,9 +110,29 @@ namespace SmartDoc.Controllers
         {
             try
             {
-                _context.Entry(korisnik).State = EntityState.Modified;
+                var kor = await _context.Korisnici.FindAsync(korisnik.Id);
+                if(kor==null)
+                    return NotFound();
+                kor.ImePrezime = korisnik.ImePrezime;
+                kor.KorisnickoIme = korisnik.KorisnickoIme;
+                kor.Pol = korisnik.Pol;
+                kor.Telefon = korisnik.Telefon;
+                kor.Lozinka = korisnik.Lozinka;
+                kor.Diploma = korisnik.Diploma;
+                kor.Adresa = korisnik.Adresa;
+                kor.Odjel = korisnik.Odjel;
+                kor.Specijalizacija = korisnik.Specijalizacija;
+                kor.Mail = korisnik.Mail;
+                kor.Rodjendan = korisnik.Rodjendan;
+                kor.Opis = korisnik.Opis;
+                kor.Slika = korisnik.Slika;
+                kor.Edukacija = korisnik.Edukacija;
+                kor.Iskustvo = korisnik.Iskustvo;
+                kor.ModifikatorId = korisnik.ModifikatorId;
+                kor.VrijemeModifikacije = DateTime.Now;
+
                 await _context.SaveChangesAsync();
-                return Ok(korisnik);
+                return Ok(kor);
             }
             catch (DbUpdateConcurrencyException)
             {
@@ -126,7 +147,7 @@ namespace SmartDoc.Controllers
             }
         }
 
-        // POST: api/Korisnicis/create
+        // POST: api/Korisnicis/createDoctor
         // To protect from overposting attacks, enable the specific properties you want to bind to, for
         // more details, see https://go.microsoft.com/fwlink/?linkid=2123754.
         [HttpPost("createDoctor")]
