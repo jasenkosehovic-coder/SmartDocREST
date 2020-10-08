@@ -102,6 +102,44 @@ namespace SmartDoc.Controllers
             return korisnici;
         }
 
+        // PUT: api/Korisnicis/update/2
+        // To protect from overposting attacks, enable the specific properties you want to bind to, for
+        // more details, see https://go.microsoft.com/fwlink/?linkid=2123754.
+        [HttpPut("update2/{id}")]
+        public async Task<IActionResult> Update2(int id, [FromBody] Korisnici korisnik)
+        {
+            try
+            {
+                var kor = await _context.Korisnici.FindAsync(id);
+                if (kor == null)
+                    return NotFound();
+                kor.ImePrezime = korisnik.ImePrezime;
+                kor.KorisnickoIme = korisnik.KorisnickoIme;
+                kor.Pol = korisnik.Pol;
+                kor.Telefon = korisnik.Telefon;
+                kor.Adresa = korisnik.Adresa;
+                kor.Odjel = korisnik.Odjel;
+                kor.Specijalizacija = korisnik.Specijalizacija;
+                kor.Mail = korisnik.Mail;
+                kor.ModifikatorId = korisnik.ModifikatorId;
+                kor.VrijemeModifikacije = DateTime.Now;
+
+                await _context.SaveChangesAsync();
+                return Ok(kor);
+            }
+            catch (DbUpdateConcurrencyException)
+            {
+                if (!KorisniciExists(korisnik.Id))
+                {
+                    return NotFound();
+                }
+                else
+                {
+                    throw;
+                }
+            }
+        }
+
         // PUT: api/Korisnicis/update
         // To protect from overposting attacks, enable the specific properties you want to bind to, for
         // more details, see https://go.microsoft.com/fwlink/?linkid=2123754.
