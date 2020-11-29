@@ -35,7 +35,7 @@ namespace SmartDoc.Controllers
         public IActionResult Login(string username, string password)
         {
             IActionResult response = Unauthorized();
-            var user = _context.Korisnici.Where(e => e.KorisnickoIme == username && e.Lozinka == password).SingleOrDefault();
+            var user = _context.User.Where(e => e.UserName == username && e.Password == password).SingleOrDefault();
             if (user != null)
             {
                 response = Ok(new { token = GenerateJSONWebToken(user) });
@@ -48,24 +48,32 @@ namespace SmartDoc.Controllers
         [HttpGet("GetCurrentUser/{id}")]
         public IActionResult GetCurrentUser(int id)
         {
-            var doc = from a in _context.Korisnici
-                      join b in _context.Odjeli on a.Odjel equals b.Sifra
-                      where a.Id == id && a.Aktivan == true
+            var doc = from a in _context.User
+                      join b in _context.Department on a.DepartmentId equals b.Code
+                      join c in _context.Company on a.CompanyId equals c.Id
+                      join d in _context.Title on a.TitleId equals d.Code
+                      where a.Id == id && a.Active == true
                       select new
                       {
                           id = a.Id,
-                          name = a.ImePrezime,
-                          email = a.Mail,
-                          mobile = a.Telefon,
-                          address = a.Adresa,
-                          department = a.Odjel,
-                          specialization = a.Specijalizacija,
-                          img = a.Slika,
-                          date = a.VrijemeKreiranja,
-                          gender = a.Pol,
+                          userName = a.UserName,
+                          name = a.Name,
+                          email = a.Email,
+                          mobile = a.Phone,
+                          address = a.Address,
+                          departmentBS = b.NameBs,
+                          departmentEN = b.NameEn,
+                          specialization = a.Specialization,
+                          date = a.CreationDate,
+                          gender = a.Gender,
+                          company = c.Name,
+                          titleBS = d.NameBs,
+                          titleEN = d.NameEn,
+                          img = a.Image,
+                          image = c.Image,
                       };
 
-            return Ok(doc);
+            return Ok(doc.SingleOrDefault());
         }
 
         // PUT: api/Login/logout/2
@@ -73,10 +81,10 @@ namespace SmartDoc.Controllers
         [HttpPut("Logout/{id}")]
         public IActionResult logout(int id)
         {
-            var user = _context.Korisnici.Where(e => e.Id == id && e.Aktivan == true).SingleOrDefault();
+            var user = _context.User.Where(e => e.Id == id && e.Active == true).SingleOrDefault();
             if (user != null)
             {
-                user.Prijavljen = false;
+                user.LoggedIn = false;
                 _context.SaveChanges();
                 return Ok();
             }
@@ -92,26 +100,18 @@ namespace SmartDoc.Controllers
             {
                 var credValue = header.ToString().Substring("Basic ".Length).Trim();
                 string[] userAndPass = Encoding.UTF8.GetString(Convert.FromBase64String(credValue)).Split(":");
-                var user = _context.Korisnici.Where(e => e.KorisnickoIme == userAndPass[0] && e.Lozinka == userAndPass[1] && e.Aktivan == true).SingleOrDefault();
+                var user = _context.User.Where(e => e.UserName == userAndPass[0] && e.Password == userAndPass[1] && e.Active == true).SingleOrDefault();
                 if (user != null)
                 {
-                    user.Prijavljen = true;
-                    user.ZadnjaPrijava = DateTime.Now;
+                    user.LoggedIn = true;
+                    user.LastLogIn = DateTime.Now;
                     _context.SaveChanges();
-
-                    string rola = "";
-                    if (user.Administrator)
-                        rola = "Administrator";
-                    else if (user.Doktor)
-                        rola += " Doktor";
-                    else
-                        rola += user.Funkcija;
 
                     var securityKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_config["Jwt:Key"]));
                     var credentials = new SigningCredentials(securityKey, SecurityAlgorithms.HmacSha256);
 
                     var claimsData = new[] {
-                        new Claim(JwtRegisteredClaimNames.Sub, user.KorisnickoIme),
+                        new Claim(JwtRegisteredClaimNames.Sub, user.UserName),
                         new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString())
                     };
 
@@ -127,11 +127,9 @@ namespace SmartDoc.Controllers
                     {
                         token = new JwtSecurityTokenHandler().WriteToken(token),
                         expiration = token.ValidTo,
-                        currentUser = user.KorisnickoIme,
-                        typeOfUser = rola,
-                        imePrezime = user.ImePrezime,
-                        admin = user.Administrator,
-                        doktor = user.Doktor,
+                        admin = user.Admin,
+                        doctor = user.Doctor,
+                        companyId = user.CompanyId,
                         id = user.Id
 
                     });
@@ -141,13 +139,13 @@ namespace SmartDoc.Controllers
             return response;
         }
 
-        private string GenerateJSONWebToken(Korisnici user)
+        private string GenerateJSONWebToken(User user)
         {
             var securityKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_config["Jwt:Key"]));
             var credentials = new SigningCredentials(securityKey, SecurityAlgorithms.HmacSha256);
 
             var claimsData = new[] {
-                        new Claim(JwtRegisteredClaimNames.Sub, user.KorisnickoIme),
+                        new Claim(JwtRegisteredClaimNames.Sub, user.UserName),
                         new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString())
                     };
 
@@ -164,9 +162,9 @@ namespace SmartDoc.Controllers
 
         [Authorize]
         [HttpGet("GetUserValue")]
-        public ActionResult<IEnumerable<Korisnici>> Get()
+        public ActionResult<IEnumerable<User>> Get()
         {
-            return _context.Korisnici.ToList();
+            return _context.User.ToList();
         }
     }
 }

@@ -13,34 +13,35 @@ namespace SmartDoc.Controllers
     [Authorize]
     [Route("api/[controller]")]
     [ApiController]
-    public class OdjelisController : ControllerBase
+    public class DepartmentsController : ControllerBase
     {
         private readonly SmartDocContext _context;
 
-        public OdjelisController(SmartDocContext context)
+        public DepartmentsController(SmartDocContext context)
         {
             _context = context;
         }
 
-        // GET: api/Odjelis
-        [HttpGet]
-        public async Task<ActionResult> GetOdjeli()
+        // GET: api/Departments/1
+        [HttpGet("{companyId}")]
+        public async Task<ActionResult> GetDepartments(int companyId)
         {
-            return Ok(await _context.Odjeli.Select(s => new {
-                s.Sifra,
-                s.NazivBs,
-                s.NazivEn,
-                s.Opis,
-                s.Telefon,
-                s.Slika
+            return Ok(await _context.Department.Where(e => e.CompanyId == companyId).Select(s => new {
+                s.Code,
+                s.NameBs,
+                s.NameEn,
+                s.Description,
+                s.Phone,
+                s.Email,
+                s.Image
             }).ToListAsync());
         }
 
-        // GET: api/Odjelis/5
-        [HttpGet("{id}")]
-        public async Task<ActionResult<Odjeli>> GetOdjeli(string id)
+        // GET: api/GetDepartmentFull/HE
+        [HttpGet("GetDepartmentFull/{id}")]
+        public async Task<ActionResult<Department>> GetDepartmentFull(string id)
         {
-            var odjeli = await _context.Odjeli.FindAsync(id);
+            var odjeli = await _context.Department.FindAsync(id);
 
             if (odjeli == null)
             {
@@ -50,13 +51,13 @@ namespace SmartDoc.Controllers
             return odjeli;
         }
 
-        // PUT: api/Odjelis/5
+        // PUT: api/Departments/5
         // To protect from overposting attacks, enable the specific properties you want to bind to, for
         // more details, see https://go.microsoft.com/fwlink/?linkid=2123754.
         [HttpPut("{id}")]
-        public async Task<IActionResult> PutOdjeli(string id, Odjeli odjeli)
+        public async Task<IActionResult> PutOdjeli(string id, Department odjeli)
         {
-            if (id != odjeli.Sifra)
+            if (id != odjeli.Code)
             {
                 return BadRequest();
             }
@@ -69,7 +70,7 @@ namespace SmartDoc.Controllers
             }
             catch (DbUpdateConcurrencyException)
             {
-                if (!OdjeliExists(id))
+                if (!DepartmentsExists(id))
                 {
                     return NotFound();
                 }
@@ -82,20 +83,20 @@ namespace SmartDoc.Controllers
             return NoContent();
         }
 
-        // POST: api/Odjelis
+        // POST: api/Departments
         // To protect from overposting attacks, enable the specific properties you want to bind to, for
         // more details, see https://go.microsoft.com/fwlink/?linkid=2123754.
         [HttpPost]
-        public async Task<ActionResult<Odjeli>> PostOdjeli(Odjeli odjeli)
+        public async Task<ActionResult<Department>> PostOdjeli(Department odjeli)
         {
-            _context.Odjeli.Add(odjeli);
+            _context.Department.Add(odjeli);
             try
             {
                 await _context.SaveChangesAsync();
             }
             catch (DbUpdateException)
             {
-                if (OdjeliExists(odjeli.Sifra))
+                if (DepartmentsExists(odjeli.Code))
                 {
                     return Conflict();
                 }
@@ -105,28 +106,28 @@ namespace SmartDoc.Controllers
                 }
             }
 
-            return CreatedAtAction("GetOdjeli", new { id = odjeli.Sifra }, odjeli);
+            return CreatedAtAction("GetDepartments", new { id = odjeli.Code }, odjeli);
         }
 
-        // DELETE: api/Odjelis/5
+        // DELETE: api/Departments/5
         [HttpDelete("{id}")]
-        public async Task<ActionResult<Odjeli>> DeleteOdjeli(string id)
+        public async Task<ActionResult<Department>> DeleteOdjeli(string id)
         {
-            var odjeli = await _context.Odjeli.FindAsync(id);
+            var odjeli = await _context.Department.FindAsync(id);
             if (odjeli == null)
             {
                 return NotFound();
             }
 
-            _context.Odjeli.Remove(odjeli);
+            _context.Department.Remove(odjeli);
             await _context.SaveChangesAsync();
 
             return odjeli;
         }
 
-        private bool OdjeliExists(string id)
+        private bool DepartmentsExists(string id)
         {
-            return _context.Odjeli.Any(e => e.Sifra == id);
+            return _context.Department.Any(e => e.Code == id);
         }
     }
 }
