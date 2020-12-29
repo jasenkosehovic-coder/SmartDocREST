@@ -28,6 +28,7 @@ namespace SmartDoc.Controllers
         {
             var doc = from a in _context.User
                       join b in _context.Department on a.DepartmentId equals b.Code
+                      join c in _context.Title on a.TitleId equals c.Code
                       where a.CompanyId == companyId
                       select new
                       {
@@ -39,7 +40,11 @@ namespace SmartDoc.Controllers
                           departmentBS = b.NameBs,
                           departmentEN = b.NameEn,
                           a.TitleId,
+                          titleBS = c.NameBs,
+                          titleEN = c.NameEn,
+                          a.Specialization,
                           a.Admin,
+                          a.Doctor,
                           a.Active
                       };
 
@@ -65,12 +70,12 @@ namespace SmartDoc.Controllers
                             departmentBS = b.NameBs,
                             departmentEN = b.NameEn,
                             a.Specialization,
-                            a.Image,
                             a.CreationDate,
                             a.CompanyId,
                             a.TitleId,
                             titleBS = c.NameBs,
-                            titleEN = c.NameEn
+                            titleEN = c.NameEn,
+                            a.Image
                         };
 
             return Ok(await doc.ToListAsync());
@@ -95,7 +100,6 @@ namespace SmartDoc.Controllers
                           departmentBS = b.NameBs,
                           departmentEN = b.NameEn,
                           a.Specialization,
-                          a.Image,
                           a.CreationDate,
                           a.Gender,
                           a.Birthday,
@@ -109,7 +113,49 @@ namespace SmartDoc.Controllers
                           a.CompanyId,
                           a.TitleId,
                           titleBS = c.NameBs,
-                          titleEN = c.NameEn
+                          titleEN = c.NameEn,
+                          a.Image
+                      };
+
+            return Ok(await doc.SingleOrDefaultAsync());
+        }
+
+        // GET: api/Users/GetStaffFull/2
+        [HttpGet("GetStaffFull/{id}")]
+        public async Task<ActionResult> GetStaffFull(int id)
+        {
+            var doc = from a in _context.User
+                      join b in _context.Department on a.DepartmentId equals b.Code
+                      join c in _context.Title on a.TitleId equals c.Code
+                      where a.Id == id
+                      select new
+                      {
+                          a.Id,
+                          a.Name,
+                          a.Email,
+                          a.Phone,
+                          a.Address,
+                          a.DepartmentId,
+                          departmentBS = b.NameBs,
+                          departmentEN = b.NameEn,
+                          a.Specialization,
+                          a.CreationDate,
+                          a.Gender,
+                          a.Birthday,
+                          a.Education,
+                          a.Description,
+                          a.Experience,
+                          a.Degree,
+                          a.UserName,
+                          a.Password,
+                          a.Active,
+                          a.Doctor,
+                          a.Admin,
+                          a.CompanyId,
+                          a.TitleId,
+                          titleBS = c.NameBs,
+                          titleEN = c.NameEn,
+                          a.Image
                       };
 
             return Ok(await doc.SingleOrDefaultAsync());
@@ -136,19 +182,19 @@ namespace SmartDoc.Controllers
             return korisnici;
         }
 
-        // PUT: api/Users/update/2
+        // PUT: api/Users/updateDoc/2
         // To protect from overposting attacks, enable the specific properties you want to bind to, for
         // more details, see https://go.microsoft.com/fwlink/?linkid=2123754.
-        [HttpPut("update/{id}")]
-        public async Task<IActionResult> Update2(int id, [FromBody] User korisnik)
+        [HttpPut("updateDoc/{id}")]
+        public async Task<IActionResult> updateDoc(int id, [FromBody] User korisnik)
         {
             try
             {
                 var kor = await _context.User.FindAsync(id);
                 if (kor == null)
                     return NotFound();
-                if (UsersNameExist(korisnik.UserName))
-                    return this.StatusCode(StatusCodes.Status409Conflict, "UserName alredy exist!!!");
+                //if (UsersNameExist(korisnik.UserName))
+                //    return this.StatusCode(StatusCodes.Status409Conflict, "UserName alredy exist!!!");
                 kor.Name = korisnik.Name;
                 kor.UserName = korisnik.UserName;
                 kor.Gender = korisnik.Gender;
@@ -177,19 +223,63 @@ namespace SmartDoc.Controllers
             }
         }
 
-        // PUT: api/Users/updateFull
+        // PUT: api/Users/updateStaff/2
         // To protect from overposting attacks, enable the specific properties you want to bind to, for
         // more details, see https://go.microsoft.com/fwlink/?linkid=2123754.
-        [HttpPut("updateFull")]
-        public async Task<IActionResult> UpdateFull([FromBody] User korisnik)
+        [HttpPut("updateStaff/{id}")]
+        public async Task<IActionResult> UpdateStaff(int id, [FromBody] User korisnik)
+        {
+            try
+            {
+                var kor = await _context.User.FindAsync(id);
+                if (kor == null)
+                    return NotFound();
+                //if (UsersNameExist(korisnik.UserName))
+                //    return this.StatusCode(StatusCodes.Status409Conflict, "UserName alredy exist!!!");
+                kor.Name = korisnik.Name;
+                kor.UserName = korisnik.UserName;
+                kor.Gender = korisnik.Gender;
+                kor.Phone = korisnik.Phone;
+                kor.Address = korisnik.Address;
+                kor.DepartmentId = korisnik.DepartmentId;
+                kor.TitleId = korisnik.TitleId;
+                kor.Specialization = korisnik.Specialization;
+                kor.Email = korisnik.Email;
+                kor.ModifierId = korisnik.ModifierId;
+                kor.ModificationDate = DateTime.Now;
+                kor.Doctor = korisnik.Doctor;
+                kor.Admin = korisnik.Admin;
+                kor.Active = korisnik.Active;
+
+                await _context.SaveChangesAsync();
+                return Ok(kor);
+            }
+            catch (DbUpdateConcurrencyException)
+            {
+                if (!UsersExists(korisnik.Id))
+                {
+                    return NotFound();
+                }
+                else
+                {
+                    throw;
+                }
+            }
+        }
+
+        // PUT: api/Users/updateFullDoc
+        // To protect from overposting attacks, enable the specific properties you want to bind to, for
+        // more details, see https://go.microsoft.com/fwlink/?linkid=2123754.
+        [HttpPut("updateFullDoc")]
+        public async Task<IActionResult> UpdateFullDoc([FromBody] User korisnik)
         {
             try
             {
                 var kor = await _context.User.FindAsync(korisnik.Id);
                 if(kor==null)
                     return NotFound();
-                if (UsersNameExist(korisnik.UserName))
-                    return this.StatusCode(StatusCodes.Status409Conflict, "UserName alredy exist!!!");
+                //if (UsersNameExist(korisnik.UserName))
+                //    return this.StatusCode(StatusCodes.Status409Conflict, "UserName alredy exist!!!");
                 kor.Name = korisnik.Name;
                 kor.UserName = korisnik.UserName;
                 kor.Gender = korisnik.Gender;
@@ -225,6 +315,57 @@ namespace SmartDoc.Controllers
             }
         }
 
+        // PUT: api/Users/updateFullStaff
+        // To protect from overposting attacks, enable the specific properties you want to bind to, for
+        // more details, see https://go.microsoft.com/fwlink/?linkid=2123754.
+        [HttpPut("updateFullStaff")]
+        public async Task<IActionResult> UpdateFullStaff([FromBody] User korisnik)
+        {
+            try
+            {
+                var kor = await _context.User.FindAsync(korisnik.Id);
+                if (kor == null)
+                    return NotFound();
+                //if (UsersNameExist(korisnik.UserName))
+                //    return this.StatusCode(StatusCodes.Status409Conflict, "UserName alredy exist!!!");
+                kor.Name = korisnik.Name;
+                kor.UserName = korisnik.UserName;
+                kor.Gender = korisnik.Gender;
+                kor.Phone = korisnik.Phone;
+                kor.Password = korisnik.Password;
+                kor.Degree = korisnik.Degree;
+                kor.Address = korisnik.Address;
+                kor.DepartmentId = korisnik.DepartmentId;
+                kor.TitleId = korisnik.TitleId;
+                kor.Specialization = korisnik.Specialization;
+                kor.Email = korisnik.Email;
+                kor.Birthday = korisnik.Birthday;
+                kor.Description = korisnik.Description;
+                kor.Image = korisnik.Image;
+                kor.Education = korisnik.Education;
+                kor.Experience = korisnik.Experience;
+                kor.ModifierId = korisnik.ModifierId;
+                kor.ModificationDate = DateTime.Now;
+                kor.Doctor = korisnik.Doctor;
+                kor.Admin = korisnik.Admin;
+                kor.Active = korisnik.Active;
+
+                await _context.SaveChangesAsync();
+                return Ok(kor);
+            }
+            catch (DbUpdateConcurrencyException)
+            {
+                if (!UsersExists(korisnik.Id))
+                {
+                    return NotFound();
+                }
+                else
+                {
+                    throw;
+                }
+            }
+        }
+
         // POST: api/Users/createDoctor
         // To protect from overposting attacks, enable the specific properties you want to bind to, for
         // more details, see https://go.microsoft.com/fwlink/?linkid=2123754.
@@ -236,6 +377,23 @@ namespace SmartDoc.Controllers
 
             korisnik.Active = true;
             korisnik.Doctor = true;
+            korisnik.CreationDate = DateTime.Now;
+            _context.User.Add(korisnik);
+            await _context.SaveChangesAsync();
+
+            return Ok(korisnik);
+        }
+
+        // POST: api/Users/createStaff
+        // To protect from overposting attacks, enable the specific properties you want to bind to, for
+        // more details, see https://go.microsoft.com/fwlink/?linkid=2123754.
+        [HttpPost("createStaff")]
+        public async Task<ActionResult> createStaff([FromBody] User korisnik)
+        {
+            if (UsersNameExist(korisnik.UserName))
+                return this.StatusCode(StatusCodes.Status409Conflict, "UserName alredy exist!!!");
+
+            korisnik.Active = true;
             korisnik.CreationDate = DateTime.Now;
             _context.User.Add(korisnik);
             await _context.SaveChangesAsync();
