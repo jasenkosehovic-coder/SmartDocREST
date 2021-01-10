@@ -30,7 +30,7 @@ namespace SmartDoc.Models
         {
             if (!optionsBuilder.IsConfigured)
             {
-               optionsBuilder.UseMySql("server=localhost;port=3306;user=as_mir09;password=6asp2nk;database=SmartDoc;sslmode=none", x => x.ServerVersion("5.7.13-mysql"));
+                optionsBuilder.UseMySql("server=localhost;port=3306;user=as_mir09;password=6asp2nk;database=SmartDoc;sslmode=none", x => x.ServerVersion("5.7.13-mysql"));
             }
         }
 
@@ -295,8 +295,6 @@ namespace SmartDoc.Models
                     .HasCharSet("utf8")
                     .HasCollation("utf8_general_ci");
 
-                entity.Property(e => e.Image).HasColumnType("blob");
-
                 entity.Property(e => e.ModificationDate)
                     .HasColumnType("timestamp")
                     .HasDefaultValueSql("CURRENT_TIMESTAMP");
@@ -492,6 +490,7 @@ namespace SmartDoc.Models
                     .HasCollation("utf8_general_ci");
 
                 entity.Property(e => e.Gender)
+                    .IsRequired()
                     .HasColumnType("varchar(10)")
                     .HasCharSet("utf8")
                     .HasCollation("utf8_general_ci");

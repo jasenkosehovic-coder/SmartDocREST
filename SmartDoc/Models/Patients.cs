@@ -20,7 +20,6 @@ namespace SmartDoc.Models
         public string Email { get; set; }
         public string Phone { get; set; }
         public string Ssn { get; set; }
-        public byte[] Image { get; set; }
         public int? CreatorId { get; set; }
         public int? ModifierId { get; set; }
         public DateTime? CreationDate { get; set; }
