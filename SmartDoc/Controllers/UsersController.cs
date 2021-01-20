@@ -401,7 +401,7 @@ namespace SmartDoc.Controllers
             return Ok(korisnik);
         }
 
-        // DELETE: api/Users/5
+        // DELETE: api/Users/delete/5
         [HttpDelete("delete/{id}")]
         public async Task<ActionResult<User>> DeleteUsers(int id)
         {

@@ -45,5 +45,21 @@ namespace SmartDoc.Controllers
 
             return Ok(await pacient.ToListAsync());
         }
+
+        // DELETE: api/Patients/delete/5
+        [HttpDelete("delete/{id}")]
+        public async Task<ActionResult<User>> DeletePatients(int id)
+        {
+            var patient = await _context.Patients.FindAsync(id);
+            if (patient == null)
+            {
+                return NotFound();
+            }
+
+            _context.Patients.Remove(patient);
+            await _context.SaveChangesAsync();
+
+            return Ok(true);
+        }
     }
 }
