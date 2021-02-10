@@ -41,7 +41,7 @@ namespace SmartDoc.Controllers
                               a.Status,
                               a.Ssn,
                               a.Married
-                      };
+                          };
 
             return Ok(await pacient.ToListAsync());
         }
@@ -60,6 +60,40 @@ namespace SmartDoc.Controllers
             await _context.SaveChangesAsync();
 
             return Ok(true);
+        }
+
+        // GET: api/Patients/GetPatientFull/2
+        [HttpGet("GetPatientFull/{id}")]
+        public async Task<ActionResult> GetPatientFull(int id)
+        {
+            var patient = from a in _context.Patients
+                          join b in _context.Country on a.CountryId equals b.Id
+                          where a.Id == id
+                      select new
+                      {
+                          a.Id,
+                          a.Name,
+                          a.Email,
+                          a.Phone,
+                          a.Address,
+                          a.CreationDate,
+                          a.Gender,
+                          a.Birthday,
+                          a.City,
+                          a.Title,
+                          a.Status,
+                          a.BloodGroup,
+                          a.Married,
+                          a.CompanyId,
+                          a.Ssn,
+                          a.CountryId,
+                          age = DateTime.Now.Year - a.Birthday.Value.Year,
+                          countryBS = b.NameBs,
+                          countryEN = b.NameEn,
+                          diagnoses = "xxxxxxxxxxxxxxxxxxx"
+                      };
+
+            return Ok(await patient.SingleOrDefaultAsync());
         }
     }
 }
