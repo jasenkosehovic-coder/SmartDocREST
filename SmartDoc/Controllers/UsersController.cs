@@ -1,12 +1,12 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
-using Microsoft.AspNetCore.Authorization;
+﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using SmartDoc.Models;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
 
 namespace SmartDoc.Controllers
 {
@@ -27,8 +27,10 @@ namespace SmartDoc.Controllers
         public async Task<ActionResult> GetStaff(int companyId)
         {
             var doc = from a in _context.User
-                      join b in _context.Department on a.DepartmentId equals b.Code
-                      join c in _context.Title on a.TitleId equals c.Code
+                      join b in _context.Department on a.DepartmentId equals b.Code into ab
+                      from b in ab.DefaultIfEmpty()
+                      join c in _context.Title on a.TitleId equals c.Code into ac
+                      from c in ac.DefaultIfEmpty()
                       where a.CompanyId == companyId
                       select new
                       {
@@ -56,27 +58,29 @@ namespace SmartDoc.Controllers
         public async Task<ActionResult> GetDoctors(int companyId)
         {
             var doc = from a in _context.User
-                        join b in _context.Department on a.DepartmentId equals b.Code
-                        join c in _context.Title on a.TitleId equals c.Code
-                        where a.Doctor == true && a.Active == true && a.CompanyId == companyId
-                        select new
-                        {
-                            a.Id,
-                            a.Name,
-                            a.Email,
-                            a.Phone,
-                            a.Address,
-                            a.DepartmentId,
-                            departmentBS = b.NameBs,
-                            departmentEN = b.NameEn,
-                            a.Specialization,
-                            a.CreationDate,
-                            a.CompanyId,
-                            a.TitleId,
-                            titleBS = c.NameBs,
-                            titleEN = c.NameEn,
-                            a.Image
-                        };
+                      join b in _context.Department on a.DepartmentId equals b.Code into ab
+                      from b in ab.DefaultIfEmpty()
+                      join c in _context.Title on a.TitleId equals c.Code into ac
+                      from c in ac.DefaultIfEmpty()
+                      where a.Doctor == true && a.Active == true && a.CompanyId == companyId
+                      select new
+                      {
+                          a.Id,
+                          a.Name,
+                          a.Email,
+                          a.Phone,
+                          a.Address,
+                          a.DepartmentId,
+                          departmentBS = b.NameBs,
+                          departmentEN = b.NameEn,
+                          a.Specialization,
+                          a.CreationDate,
+                          a.CompanyId,
+                          a.TitleId,
+                          titleBS = c.NameBs,
+                          titleEN = c.NameEn,
+                          a.Image
+                      };
 
             return Ok(await doc.ToListAsync());
         }
@@ -86,8 +90,10 @@ namespace SmartDoc.Controllers
         public async Task<ActionResult> GetDoctorFull(int id)
         {
             var doc = from a in _context.User
-                      join b in _context.Department on a.DepartmentId equals b.Code
-                      join c in _context.Title on a.TitleId equals c.Code
+                      join b in _context.Department on a.DepartmentId equals b.Code into ab
+                      from b in ab.DefaultIfEmpty()
+                      join c in _context.Title on a.TitleId equals c.Code into ac
+                      from c in ac.DefaultIfEmpty()
                       where a.Id == id && a.Active == true
                       select new
                       {
@@ -125,8 +131,10 @@ namespace SmartDoc.Controllers
         public async Task<ActionResult> GetStaffFull(int id)
         {
             var doc = from a in _context.User
-                      join b in _context.Department on a.DepartmentId equals b.Code
-                      join c in _context.Title on a.TitleId equals c.Code
+                      join b in _context.Department on a.DepartmentId equals b.Code into ab
+                      from b in ab.DefaultIfEmpty()
+                      join c in _context.Title on a.TitleId equals c.Code into ac
+                      from c in ac.DefaultIfEmpty()
                       where a.Id == id
                       select new
                       {
@@ -276,7 +284,7 @@ namespace SmartDoc.Controllers
             try
             {
                 var kor = await _context.User.FindAsync(korisnik.Id);
-                if(kor==null)
+                if (kor == null)
                     return NotFound();
                 //if (UsersNameExist(korisnik.UserName))
                 //    return this.StatusCode(StatusCodes.Status409Conflict, "UserName alredy exist!!!");

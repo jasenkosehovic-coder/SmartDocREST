@@ -9,6 +9,9 @@ namespace SmartDoc.Models
         {
             Department = new HashSet<Department>();
             Patients = new HashSet<Patients>();
+            RoomAllotment = new HashSet<RoomAllotment>();
+            Rooms = new HashSet<Rooms>();
+            Taxes = new HashSet<Taxes>();
             User = new HashSet<User>();
         }
 
@@ -31,6 +34,9 @@ namespace SmartDoc.Models
         public virtual Country Country { get; set; }
         public virtual ICollection<Department> Department { get; set; }
         public virtual ICollection<Patients> Patients { get; set; }
+        public virtual ICollection<RoomAllotment> RoomAllotment { get; set; }
+        public virtual ICollection<Rooms> Rooms { get; set; }
+        public virtual ICollection<Taxes> Taxes { get; set; }
         public virtual ICollection<User> User { get; set; }
     }
 }

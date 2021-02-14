@@ -67,7 +67,8 @@ namespace SmartDoc.Controllers
         public async Task<ActionResult> GetPatientFull(int id)
         {
             var patient = from a in _context.Patients
-                          join b in _context.Country on a.CountryId equals b.Id
+                          join b in _context.Country on a.CountryId equals b.Id into ab
+                          from b in ab.DefaultIfEmpty()
                           where a.Id == id
                       select new
                       {
@@ -90,10 +91,69 @@ namespace SmartDoc.Controllers
                           age = DateTime.Now.Year - a.Birthday.Value.Year,
                           countryBS = b.NameBs,
                           countryEN = b.NameEn,
-                          diagnoses = "xxxxxxxxxxxxxxxxxxx"
+                          a.Diagnoses
                       };
 
             return Ok(await patient.SingleOrDefaultAsync());
+        }
+
+        // POST: api/Patients/createPatient
+        [HttpPost("createPatient")]
+        public async Task<ActionResult> createPatient([FromBody] Patients patiient)
+        {
+            patiient.CreationDate = DateTime.Now;
+            _context.Patients.Add(patiient);
+            await _context.SaveChangesAsync();
+
+            return Ok(patiient);
+        }
+
+        // PUT: api/Patients/updateFullPatient
+        [HttpPut("updateFullPatient/{id}")]
+        public async Task<IActionResult> updateFullPatient([FromBody] Patients patient, int id)
+        {
+            try
+            {
+                var pat = await _context.Patients.FindAsync(id);
+                if (pat == null)
+                    return NotFound();
+
+                pat.Name = patient.Name;
+                pat.Gender = patient.Gender;
+                pat.Phone = patient.Phone;
+                pat.City = patient.City;
+                pat.Address = patient.Address;
+                pat.Email = patient.Email;
+                pat.Birthday = patient.Birthday;
+                pat.BloodGroup = patient.BloodGroup;
+                pat.Status = patient.Status;
+                pat.Ssn = patient.Ssn;
+                pat.Married = patient.Married;
+                pat.ModifierId = patient.ModifierId;
+                pat.ModificationDate = DateTime.Now;
+                pat.CountryId = patient.CountryId;
+                pat.Title = patient.Title;
+                pat.Diagnoses = patient.Diagnoses;
+
+                await _context.SaveChangesAsync();
+                return Ok(pat);
+            }
+            catch (DbUpdateConcurrencyException)
+            {
+                if (!Exists(patient.Id))
+                {
+                    return NotFound();
+                }
+                else
+                {
+                    throw;
+                }
+            }
+        }
+
+        private bool Exists(int id)
+        {
+            return _context.Patients.Any(e => e.Id == id);
         }
     }
 }

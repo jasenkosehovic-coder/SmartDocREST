@@ -49,9 +49,11 @@ namespace SmartDoc.Controllers
         public IActionResult GetCurrentUser(int id)
         {
             var doc = from a in _context.User
-                      join b in _context.Department on a.DepartmentId equals b.Code
+                      join b in _context.Department on a.DepartmentId equals b.Code into ab
+                      from b in ab.DefaultIfEmpty()
                       join c in _context.Company on a.CompanyId equals c.Id
-                      join d in _context.Title on a.TitleId equals d.Code
+                      join d in _context.Title on a.TitleId equals d.Code into ad
+                      from d in ad.DefaultIfEmpty()
                       where a.Id == id && a.Active == true
                       select new
                       {

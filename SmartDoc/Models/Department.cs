@@ -11,7 +11,7 @@ namespace SmartDoc.Models
         }
 
         public string Code { get; set; }
-        public int? CompanyId { get; set; }
+        public int CompanyId { get; set; }
         public string NameBs { get; set; }
         public string NameEn { get; set; }
         public string Description { get; set; }

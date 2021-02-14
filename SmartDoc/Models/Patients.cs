@@ -5,8 +5,13 @@ namespace SmartDoc.Models
 {
     public partial class Patients
     {
+        public Patients()
+        {
+            RoomAllotment = new HashSet<RoomAllotment>();
+        }
+
         public int Id { get; set; }
-        public int? CompanyId { get; set; }
+        public int CompanyId { get; set; }
         public string Name { get; set; }
         public int? CountryId { get; set; }
         public string City { get; set; }
@@ -15,6 +20,7 @@ namespace SmartDoc.Models
         public DateTime? Birthday { get; set; }
         public string Title { get; set; }
         public string Status { get; set; }
+        public string Diagnoses { get; set; }
         public string BloodGroup { get; set; }
         public bool? Married { get; set; }
         public string Email { get; set; }
@@ -27,5 +33,6 @@ namespace SmartDoc.Models
 
         public virtual Company Company { get; set; }
         public virtual Country Country { get; set; }
+        public virtual ICollection<RoomAllotment> RoomAllotment { get; set; }
     }
 }

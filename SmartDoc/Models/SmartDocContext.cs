@@ -21,6 +21,9 @@ namespace SmartDoc.Models
         public virtual DbSet<GoodsType> GoodsType { get; set; }
         public virtual DbSet<InterfaceLanguage> InterfaceLanguage { get; set; }
         public virtual DbSet<Patients> Patients { get; set; }
+        public virtual DbSet<RoomAllotment> RoomAllotment { get; set; }
+        public virtual DbSet<RoomType> RoomType { get; set; }
+        public virtual DbSet<Rooms> Rooms { get; set; }
         public virtual DbSet<Taxes> Taxes { get; set; }
         public virtual DbSet<Title> Title { get; set; }
         public virtual DbSet<TypeOfPayment> TypeOfPayment { get; set; }
@@ -182,6 +185,7 @@ namespace SmartDoc.Models
                 entity.HasOne(d => d.Company)
                     .WithMany(p => p.Department)
                     .HasForeignKey(d => d.CompanyId)
+                    .OnDelete(DeleteBehavior.ClientSetNull)
                     .HasConstraintName("FK_Department");
             });
 
@@ -285,6 +289,11 @@ namespace SmartDoc.Models
                     .HasColumnName("CreatorID")
                     .HasColumnType("int(11)");
 
+                entity.Property(e => e.Diagnoses)
+                    .HasColumnType("varchar(1000)")
+                    .HasCharSet("utf8")
+                    .HasCollation("utf8_general_ci");
+
                 entity.Property(e => e.Email)
                     .HasColumnType("varchar(50)")
                     .HasCharSet("utf8")
@@ -333,6 +342,7 @@ namespace SmartDoc.Models
                 entity.HasOne(d => d.Company)
                     .WithMany(p => p.Patients)
                     .HasForeignKey(d => d.CompanyId)
+                    .OnDelete(DeleteBehavior.ClientSetNull)
                     .HasConstraintName("FK_Patients");
 
                 entity.HasOne(d => d.Country)
@@ -341,12 +351,177 @@ namespace SmartDoc.Models
                     .HasConstraintName("FK_Patients2");
             });
 
+            modelBuilder.Entity<RoomAllotment>(entity =>
+            {
+                entity.HasIndex(e => e.CompanyId)
+                    .HasName("FK_RoomAllotment");
+
+                entity.HasIndex(e => e.PatientId)
+                    .HasName("FK_RoomAllotment3");
+
+                entity.HasIndex(e => e.RoomId)
+                    .HasName("FK_RoomAllotment2");
+
+                entity.Property(e => e.Id)
+                    .HasColumnName("ID")
+                    .HasColumnType("int(11)");
+
+                entity.Property(e => e.AdmitDate).HasColumnType("datetime");
+
+                entity.Property(e => e.CompanyId)
+                    .HasColumnName("CompanyID")
+                    .HasColumnType("int(11)");
+
+                entity.Property(e => e.CreationDate).HasColumnType("datetime");
+
+                entity.Property(e => e.CreatorId)
+                    .HasColumnName("CreatorID")
+                    .HasColumnType("int(11)");
+
+                entity.Property(e => e.DischargeDate).HasColumnType("datetime");
+
+                entity.Property(e => e.ModificationDate)
+                    .HasColumnType("timestamp")
+                    .HasDefaultValueSql("CURRENT_TIMESTAMP");
+
+                entity.Property(e => e.ModifierId)
+                    .HasColumnName("ModifierID")
+                    .HasColumnType("int(11)");
+
+                entity.Property(e => e.PatientId)
+                    .HasColumnName("PatientID")
+                    .HasColumnType("int(11)");
+
+                entity.Property(e => e.RoomId)
+                    .HasColumnName("RoomID")
+                    .HasColumnType("int(11)");
+
+                entity.HasOne(d => d.Company)
+                    .WithMany(p => p.RoomAllotment)
+                    .HasForeignKey(d => d.CompanyId)
+                    .OnDelete(DeleteBehavior.ClientSetNull)
+                    .HasConstraintName("FK_RoomAllotment");
+
+                entity.HasOne(d => d.Patient)
+                    .WithMany(p => p.RoomAllotment)
+                    .HasForeignKey(d => d.PatientId)
+                    .OnDelete(DeleteBehavior.ClientSetNull)
+                    .HasConstraintName("FK_RoomAllotment3");
+
+                entity.HasOne(d => d.Room)
+                    .WithMany(p => p.RoomAllotment)
+                    .HasForeignKey(d => d.RoomId)
+                    .OnDelete(DeleteBehavior.ClientSetNull)
+                    .HasConstraintName("FK_RoomAllotment2");
+            });
+
+            modelBuilder.Entity<RoomType>(entity =>
+            {
+                entity.HasKey(e => e.Code)
+                    .HasName("PRIMARY");
+
+                entity.Property(e => e.Code)
+                    .HasColumnType("varchar(2)")
+                    .HasCharSet("utf8")
+                    .HasCollation("utf8_general_ci");
+
+                entity.Property(e => e.TypeBs)
+                    .HasColumnName("TypeBS")
+                    .HasColumnType("varchar(50)")
+                    .HasCharSet("utf8")
+                    .HasCollation("utf8_general_ci");
+
+                entity.Property(e => e.TypeEn)
+                    .HasColumnName("TypeEN")
+                    .HasColumnType("varchar(50)")
+                    .HasCharSet("utf8")
+                    .HasCollation("utf8_general_ci");
+            });
+
+            modelBuilder.Entity<Rooms>(entity =>
+            {
+                entity.HasIndex(e => e.CompanyId)
+                    .HasName("FK_Rooms2");
+
+                entity.HasIndex(e => e.RoomType)
+                    .HasName("FK_Rooms");
+
+                entity.Property(e => e.Id)
+                    .HasColumnName("ID")
+                    .HasColumnType("int(11)");
+
+                entity.Property(e => e.Available).HasDefaultValueSql("'1'");
+
+                entity.Property(e => e.Capacity).HasColumnType("int(11)");
+
+                entity.Property(e => e.CompanyId)
+                    .HasColumnName("CompanyID")
+                    .HasColumnType("int(11)");
+
+                entity.Property(e => e.CreationDate).HasColumnType("datetime");
+
+                entity.Property(e => e.CreatorId)
+                    .HasColumnName("CreatorID")
+                    .HasColumnType("int(11)");
+
+                entity.Property(e => e.Description)
+                    .HasColumnType("varchar(100)")
+                    .HasCharSet("utf8")
+                    .HasCollation("utf8_general_ci");
+
+                entity.Property(e => e.Floor).HasColumnType("int(11)");
+
+                entity.Property(e => e.ModificationDate)
+                    .HasColumnType("timestamp")
+                    .HasDefaultValueSql("CURRENT_TIMESTAMP");
+
+                entity.Property(e => e.ModifierId)
+                    .HasColumnName("ModifierID")
+                    .HasColumnType("int(11)");
+
+                entity.Property(e => e.Phone)
+                    .HasColumnType("varchar(20)")
+                    .HasCharSet("utf8")
+                    .HasCollation("utf8_general_ci");
+
+                entity.Property(e => e.RoomNumber)
+                    .IsRequired()
+                    .HasColumnType("varchar(20)")
+                    .HasCharSet("utf8")
+                    .HasCollation("utf8_general_ci");
+
+                entity.Property(e => e.RoomType)
+                    .IsRequired()
+                    .HasColumnType("varchar(2)")
+                    .HasCharSet("utf8")
+                    .HasCollation("utf8_general_ci");
+
+                entity.HasOne(d => d.Company)
+                    .WithMany(p => p.Rooms)
+                    .HasForeignKey(d => d.CompanyId)
+                    .OnDelete(DeleteBehavior.ClientSetNull)
+                    .HasConstraintName("FK_Rooms2");
+
+                entity.HasOne(d => d.RoomTypeNavigation)
+                    .WithMany(p => p.Rooms)
+                    .HasForeignKey(d => d.RoomType)
+                    .OnDelete(DeleteBehavior.ClientSetNull)
+                    .HasConstraintName("FK_Rooms");
+            });
+
             modelBuilder.Entity<Taxes>(entity =>
             {
                 entity.HasKey(e => e.Code)
                     .HasName("PRIMARY");
 
+                entity.HasIndex(e => e.CompanyId)
+                    .HasName("FK_Taxes");
+
                 entity.Property(e => e.Code).HasColumnType("int(4)");
+
+                entity.Property(e => e.CompanyId)
+                    .HasColumnName("CompanyID")
+                    .HasColumnType("int(11)");
 
                 entity.Property(e => e.Description)
                     .HasColumnType("varchar(100)")
@@ -366,6 +541,12 @@ namespace SmartDoc.Models
                     .HasCollation("utf8_general_ci");
 
                 entity.Property(e => e.Value).HasColumnType("decimal(5,2)");
+
+                entity.HasOne(d => d.Company)
+                    .WithMany(p => p.Taxes)
+                    .HasForeignKey(d => d.CompanyId)
+                    .OnDelete(DeleteBehavior.ClientSetNull)
+                    .HasConstraintName("FK_Taxes");
             });
 
             modelBuilder.Entity<Title>(entity =>
@@ -419,7 +600,7 @@ namespace SmartDoc.Models
             modelBuilder.Entity<User>(entity =>
             {
                 entity.HasIndex(e => e.CompanyId)
-                    .HasName("FK_User3");
+                    .HasName("FK_User2");
 
                 entity.HasIndex(e => e.CreatorId)
                     .HasName("FK_Korisnici");
@@ -544,7 +725,8 @@ namespace SmartDoc.Models
                 entity.HasOne(d => d.Company)
                     .WithMany(p => p.User)
                     .HasForeignKey(d => d.CompanyId)
-                    .HasConstraintName("FK_User3");
+                    .OnDelete(DeleteBehavior.ClientSetNull)
+                    .HasConstraintName("FK_User2");
 
                 entity.HasOne(d => d.Department)
                     .WithMany(p => p.User)
