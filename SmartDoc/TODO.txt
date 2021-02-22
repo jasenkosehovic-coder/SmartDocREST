@@ -5,7 +5,7 @@ Scaffold-DbContext "Server=localhost;Port=3306;User=as_mir09;Password=6asp2nk;Da
 
 #Generate update model command prompt mysql mssql
 dotnet ef dbcontext scaffold "Server=localhost;Port=3306;User=as_mir09;Password=6asp2nk;Database=SmartDoc;SslMode=none;" Pomelo.EntityFrameworkCore.MySql -o ./Models -f
-Scaffold-DbContext "Server=localhost;Port=3306;User=as_mir09;Password=6asp2nk;Database=SmartDoc;SslMode=none;" Pomelo.EntityFrameworkCore.MySql -OutputDir ./Models -Force
+Scaffold-DbContext "Server=localhost;Port=3306;User=as_mir09;Password=6asp2nk;Database=SmartDoctor;SslMode=none;" Pomelo.EntityFrameworkCore.MySql -OutputDir ./Models -Force
 
 #update mysql model with button
 title:	Update DbContext
