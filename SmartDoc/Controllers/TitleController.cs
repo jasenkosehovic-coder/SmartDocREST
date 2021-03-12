@@ -25,7 +25,7 @@ namespace SmartDoc.Controllers
 
         // GET: api/Title
         [HttpGet]
-        public async Task<ActionResult<IEnumerable<Title>>> GetUsers()
+        public async Task<ActionResult<IEnumerable<Title>>> GetTitle()
         {
             return await _context.Title.ToListAsync();
         }
