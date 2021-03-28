@@ -39,11 +39,9 @@ namespace SmartDoc.Controllers
                           a.Email,
                           a.Phone,
                           a.DepartmentId,
-                          departmentBS = b.NameBs,
-                          departmentEN = b.NameEn,
+                          department = new { b.Code, b.NameBs, b.NameEn },
                           a.TitleId,
-                          titleBS = c.NameBs,
-                          titleEN = c.NameEn,
+                          title = c,
                           a.Specialization,
                           a.Admin,
                           a.Doctor,
@@ -71,14 +69,12 @@ namespace SmartDoc.Controllers
                           a.Phone,
                           a.Address,
                           a.DepartmentId,
-                          departmentBS = b.NameBs,
-                          departmentEN = b.NameEn,
+                          department = new { b.Code, b.NameBs, b.NameEn },
                           a.Specialization,
                           a.CreationDate,
                           a.CompanyId,
                           a.TitleId,
-                          titleBS = c.NameBs,
-                          titleEN = c.NameEn,
+                          title = c,
                           a.Image
                       };
 
@@ -103,8 +99,7 @@ namespace SmartDoc.Controllers
                           a.Phone,
                           a.Address,
                           a.DepartmentId,
-                          departmentBS = b.NameBs,
-                          departmentEN = b.NameEn,
+                          department = new { b.Code, b.NameBs, b.NameEn },
                           a.Specialization,
                           a.CreationDate,
                           a.Gender,
@@ -118,8 +113,7 @@ namespace SmartDoc.Controllers
                           a.Active,
                           a.CompanyId,
                           a.TitleId,
-                          titleBS = c.NameBs,
-                          titleEN = c.NameEn,
+                          title = c,
                           a.Image
                       };
 
@@ -144,8 +138,7 @@ namespace SmartDoc.Controllers
                           a.Phone,
                           a.Address,
                           a.DepartmentId,
-                          departmentBS = b.NameBs,
-                          departmentEN = b.NameEn,
+                          department = new { b.Code, b.NameBs, b.NameEn },
                           a.Specialization,
                           a.CreationDate,
                           a.Gender,
@@ -161,8 +154,7 @@ namespace SmartDoc.Controllers
                           a.Admin,
                           a.CompanyId,
                           a.TitleId,
-                          titleBS = c.NameBs,
-                          titleEN = c.NameEn,
+                          title = c,
                           a.Image
                       };
 

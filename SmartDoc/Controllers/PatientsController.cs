@@ -87,11 +87,11 @@ namespace SmartDoc.Controllers
                           a.Married,
                           a.CompanyId,
                           a.Ssn,
-                          a.CountryId,
+                          a.Diagnoses,
                           age = DateTime.Now.Year - a.Birthday.Value.Year,
+                          a.CountryId,
                           countryBS = b.NameBs,
-                          countryEN = b.NameEn,
-                          a.Diagnoses
+                          countryEN = b.NameEn
                       };
 
             return Ok(await patient.SingleOrDefaultAsync());
